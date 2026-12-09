@@ -12,17 +12,14 @@
 <div class="container">
     <h1>Студия взгляда</h1>
     
-    <!-- Данные тёти -->
     <div class="about" id="about-block"></div>
 
-    <!-- Кнопка с пасхалкой (нажать 3 раза) -->
     <h2 id="secret-btn" title="Нажмите 3 раза для входа">Цены на услуги</h2>
     <div class="price-list" id="price-list-container"></div>
 
     <h2>Свободные окошки для записи</h2>
     <div class="slots" id="slots-container"></div>
 
-    <!-- Форма записи для клиента -->
     <div class="modal" id="booking-modal">
         <h3>Запись на <span id="selected-slot-text"></span></h3>
         <input type="text" id="client-name" placeholder="Ваше имя" required>
@@ -33,31 +30,27 @@
 
     <hr>
 
-    <!-- Блок отзывов для клиентов -->
     <h2>Отзывы клиентов</h2>
     <div class="reviews-list" id="reviews-container"></div>
 
     <div class="review-form">
         <h3>Оставить отзыв</h3>
         <input type="text" id="review-name" placeholder="Ваше имя *" required>
-        <textarea id="review-text" rows="3" placeholder="Напишите ваши впечатления о процедуре..." required></textarea>
+        <textarea id="review-text" rows="3" placeholder="Напишите ваши впечатления..." required></textarea>
         <button onclick="addReview()">Опубликовать отзыв</button>
     </div>
 
-    <!-- Скрытая админ-панель для тёти -->
     <div id="admin-panel">
         <h2>Панель управления мастера</h2>
 
-        <!-- 1. Редактирование информации о мастере и адресе -->
         <h3>1. Данные мастера и место проведения</h3>
         <input type="text" id="edit-master" placeholder="Имя мастера и описание">
         <input type="text" id="edit-address" placeholder="Где проходит услуга (адрес)">
-        <input type="text" id="edit-phone" placeholder="Телефон / Макс">
+        <input type="text" id="edit-phone" placeholder="Телефон / WhatsApp">
         <button onclick="saveInfo()">Сохранить данные мастера</button>
 
         <hr>
 
-        <!-- 2. Редактирование цен -->
         <h3>2. Прайс-лист (цены)</h3>
         <div id="admin-prices-list"></div>
         <div class="add-row">
@@ -68,19 +61,16 @@
 
         <hr>
 
-        <!-- 3. Управление окошками и записями -->
         <h3>3. Расписание (даты, время, клиенты)</h3>
         <div class="add-row">
             <input type="date" id="new-date">
             <input type="time" id="new-time">
         </div>
         <button onclick="addSlot()">+ Добавить свободное окошко</button>
-        
         <div id="admin-slots-list" style="margin-top: 15px;"></div>
 
         <hr>
 
-        <!-- 4. Модерация отзывов -->
         <h3>4. Управление отзывами</h3>
         <div id="admin-reviews-list"></div>
 

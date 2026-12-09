@@ -15,15 +15,8 @@ body {
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
-h1, h2 {
-    color: #d63384;
-    text-align: center;
-}
-
-h3 {
-    color: #b8256e;
-    margin-bottom: 8px;
-}
+h1, h2 { color: #d63384; text-align: center; }
+h3 { color: #b8256e; margin-bottom: 8px; }
 
 .about {
     text-align: center;
@@ -41,10 +34,7 @@ h3 {
     border-bottom: 1px dashed #eee;
 }
 
-#secret-btn {
-    cursor: pointer;
-    user-select: none;
-}
+#secret-btn { cursor: pointer; user-select: none; }
 
 .slots {
     display: grid;
@@ -62,16 +52,8 @@ h3 {
     transition: 0.2s;
 }
 
-.slot:hover {
-    background: #ffe3ed;
-}
-
-.slot.booked {
-    background: #eee;
-    border-color: #ccc;
-    color: #888;
-    cursor: not-allowed;
-}
+.slot:hover { background: #ffe3ed; }
+.slot.booked { background: #eee; border-color: #ccc; color: #888; cursor: not-allowed; }
 
 .modal, #admin-panel {
     display: none;
@@ -82,7 +64,6 @@ h3 {
     margin-top: 20px;
 }
 
-/* Стили для отзывов */
 .review-card {
     background: #fdf2f6;
     padding: 12px 15px;
@@ -98,10 +79,7 @@ h3 {
     font-size: 14px;
 }
 
-.review-date {
-    color: #888;
-    font-size: 12px;
-}
+.review-date { color: #888; font-size: 12px; }
 
 .review-form {
     background: #fff9fb;
@@ -129,18 +107,10 @@ button {
     cursor: pointer;
 }
 
-button:hover {
-    background: #b8256e;
-}
-
-.add-row {
-    display: flex;
-    gap: 8px;
-}
-
+button:hover { background: #b8256e; }
+.add-row { display: flex; gap: 8px; }
 .btn-cancel { background: #888; }
 .btn-cancel:hover { background: #666; }
-
 .btn-exit { background: #333; margin-top: 20px; }
 .btn-exit:hover { background: #111; }
 
@@ -163,8 +133,4 @@ button:hover {
     gap: 8px;
 }
 
-hr {
-    border: 0;
-    border-top: 1px solid #f0d0dc;
-    margin: 20px 0;
-}
+hr { border: 0; border-top: 1px solid #f0d0dc; margin: 20px 0; }
