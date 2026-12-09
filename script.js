@@ -1,4 +1,3 @@
-// === НАСТРОЙКИ EMAILJS (вставьте свои ключи в кавычки) ===
 const EMAILJS_PUBLIC_KEY = "bPhnl3PZqIoNpZ0qL";
 const EMAILJS_SERVICE_ID = "service_fwvmzps";
 const EMAILJS_TEMPLATE_ID = "template_qmdgnpi";
@@ -7,7 +6,6 @@ if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== "bPhnl3PZqIoNpZ0qL"
     emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 }
 
-// === НАЧАЛЬНЫЕ ДАННЫЕ (сохраняются в памяти браузера) ===
 let masterInfo = JSON.parse(localStorage.getItem('lash_info')) || {
     master: 'Светлана (сертифицированный лэшмейкер)',
     address: 'улица Будённого, дом 67, кв. ',
@@ -22,62 +20,69 @@ let prices = JSON.parse(localStorage.getItem('lash_prices')) || [
 ];
 
 let slots = JSON.parse(localStorage.getItem('lash_slots')) || [
-    { id: 1, date: '2026-12-12', time: '10:00', client: '' },
-    { id: 2, date: '2026-12-12', time: '14:00', client: '' }
+    { id: 1, date: '2026-12-12', time: '10:00', client: '' }
+];
+
+let reviews = JSON.parse(localStorage.getItem('lash_reviews')) || [
+    { id: 1, name: '', date: '', text: '' }
 ];
 
 let selectedSlotId = null;
 
-// === 1. ОТРИСОВКА ОСНОВНОГО ЭКРАНА ===
 function renderAll() {
     renderInfo();
     renderPrices();
     renderSlots();
+    renderReviews();
 }
 
 function renderInfo() {
-    document.getElementById('about-block').innerHTML = `
-        <strong>Мастер:</strong> ${masterInfo.master}<br>
-        <strong>Где проходит:</strong> ${masterInfo.address}<br>
-        <strong>Телефон / WhatsApp:</strong> ${masterInfo.phone}
-    `;
+    const el = document.getElementById('about-block');
+    el.innerHTML = `<strong>Мастер:</strong> ${masterInfo.master}<br><strong>Где проходит:</strong> ${masterInfo.address}<br><strong>Телефон / Макс:</strong> ${masterInfo.phone}`;
     localStorage.setItem('lash_info', JSON.stringify(masterInfo));
 }
 
 function renderPrices() {
-    const container = document.getElementById('price-list-container');
-    container.innerHTML = '';
-    prices.forEach(item => {
-        container.innerHTML += `<div class="price-item"><span>${item.name}</span> <strong>${item.price}</strong></div>`;
-    });
+    const el = document.getElementById('price-list-container');
+    el.innerHTML = prices.map(p => `<div class="price-item"><span>${p.name}</span> <strong>${p.price}</strong></div>`).join('');
     localStorage.setItem('lash_prices', JSON.stringify(prices));
 }
 
 function renderSlots() {
-    const container = document.getElementById('slots-container');
-    container.innerHTML = '';
-    
+    const el = document.getElementById('slots-container');
+    el.innerHTML = '';
     slots.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-    
-    slots.forEach(slot => {
+    slots.forEach(s => {
         const div = document.createElement('div');
-        div.className = 'slot' + (slot.client ? ' booked' : '');
-        div.innerHTML = `<strong>${slot.date}</strong><br>${slot.time}<br><small>${slot.client ? 'Занято' : 'Свободно'}</small>`;
-        
-        if (!slot.client) {
-            div.onclick = () => openBooking(slot);
-        }
-        container.appendChild(div);
+        div.className = 'slot' + (s.client ? ' booked' : '');
+        div.innerHTML = `<strong>${s.date}</strong><br>${s.time}<br><small>${s.client ? 'Занято' : 'Свободно'}</small>`;
+        if (!s.client) div.onclick = () => openBooking(s);
+        el.appendChild(div);
     });
-    
     localStorage.setItem('lash_slots', JSON.stringify(slots));
 }
 
-// === 2. ЗАПИСЬ КЛИЕНТА ===
+function renderReviews() {
+    const el = document.getElementById('reviews-container');
+    el.innerHTML = reviews.length ? '' : '<p style="text-align:center; color:#888;">Пока нет отзывов. Будьте первой!</p>';
+    reviews.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'review-card';
+        card.innerHTML = `<div class="review-header"><strong></strong><span class="review-date"></span></div><div class="rev-txt"></div>`;
+        card.querySelector('strong').textContent = r.name;
+        card.querySelector('.review-date').textContent = r.date;
+        card.querySelector('.rev-txt').textContent = r.text;
+        el.appendChild(card);
+    });
+    localStorage.setItem('lash_reviews', JSON.stringify(reviews));
+}
+
 function openBooking(slot) {
     selectedSlotId = slot.id;
-    document.getElementById('selected-slot-text').innerText = `${slot.date} в ${slot.time}`;
-    document.getElementById('booking-modal').style.display = 'block';
+    document.getElementById('selected-slot-text').textContent = `${slot.date} в ${slot.time}`;
+    const m = document.getElementById('booking-modal');
+    m.style.display = 'block';
+    m.scrollIntoView({ behavior: 'smooth' });
 }
 
 function closeModal() {
@@ -88,12 +93,9 @@ function confirmBooking() {
     const name = document.getElementById('client-name').value.trim();
     const phone = document.getElementById('client-phone').value.trim();
     if (!name || !phone) return alert('Заполните имя и телефон!');
-
     const slot = slots.find(s => s.id === selectedSlotId);
     slot.client = `${name} (${phone})`;
-    
     sendEmailNotification(slot.date, slot.time, name, phone);
-
     alert('Вы успешно записаны!');
     document.getElementById('client-name').value = '';
     document.getElementById('client-phone').value = '';
@@ -102,87 +104,86 @@ function confirmBooking() {
     renderAdmin();
 }
 
-// === 3. СЕКРЕТНЫЙ ВХОД В АДМИНКУ (3 клика на "Цены") ===
-let clickCount = 0;
-let clickTimer = null;
+function addReview() {
+    const name = document.getElementById('review-name').value.trim();
+    const text = document.getElementById('review-text').value.trim();
+    if (!name || !text) return alert('Пожалуйста, укажите имя и текст отзыва!');
+    reviews.unshift({ id: Date.now(), name, date: new Date().toLocaleDateString('ru-RU'), text });
+    document.getElementById('review-name').value = '';
+    document.getElementById('review-text').value = '';
+    renderReviews();
+    renderAdmin();
+    alert('Спасибо за ваш отзыв!');
+}
 
+let clickCount = 0, clickTimer = null;
 document.getElementById('secret-btn').addEventListener('click', () => {
     clickCount++;
     clearTimeout(clickTimer);
-    
     if (clickCount === 3) {
         clickCount = 0;
         const pass = prompt('Введите пароль администратора:');
         if (pass === '2846') {
-            const adminPanel = document.getElementById('admin-panel');
-            adminPanel.style.display = 'block';
-            adminPanel.scrollIntoView({ behavior: 'smooth' });
+            const p = document.getElementById('admin-panel');
+            p.style.display = 'block';
+            p.scrollIntoView({ behavior: 'smooth' });
             renderAdmin();
-        } else if (pass !== null) {
-            alert('Неверный пароль!');
-        }
+        } else if (pass !== null) alert('Неверный пароль!');
     }
-    
     clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
 });
 
-// === 4. ФУНКЦИИ ПАНЕЛИ АДМИНИСТРАТОРА ===
 function renderAdmin() {
-    // Заполняем поля данных мастера
     document.getElementById('edit-master').value = masterInfo.master;
     document.getElementById('edit-address').value = masterInfo.address;
     document.getElementById('edit-phone').value = masterInfo.phone;
 
-    // Отрисовка списка цен для редактирования
-    const pricesList = document.getElementById('admin-prices-list');
-    pricesList.innerHTML = '';
-    prices.forEach(item => {
-        pricesList.innerHTML += `
-            <div class="admin-row">
-                <div><b>${item.name}</b> — ${item.price}</div>
-                <div style="display:flex; gap:4px;">
-                    <button class="btn-edit" onclick="editPrice(${item.id})">Изм.</button>
-                    <button class="btn-del" onclick="deletePrice(${item.id})">Х</button>
-                </div>
+    document.getElementById('admin-prices-list').innerHTML = prices.map(p => `
+        <div class="admin-row">
+            <div><b>${p.name}</b> — ${p.price}</div>
+            <div style="display:flex; gap:4px;">
+                <button class="btn-edit" onclick="editPrice(${p.id})">Изм.</button>
+                <button class="btn-del" onclick="deletePrice(${p.id})">Х</button>
             </div>
-        `;
-    });
+        </div>`).join('');
 
-    // Отрисовка расписания
-    const slotsList = document.getElementById('admin-slots-list');
-    slotsList.innerHTML = '';
-    slots.forEach(slot => {
-        slotsList.innerHTML += `
-            <div class="admin-row">
-                <div>
-                    <b>${slot.date} ${slot.time}</b><br>
-                    <span style="color:${slot.client ? 'green' : 'gray'}">${slot.client || 'Свободно'}</span>
-                </div>
-                <div style="display:flex; gap:4px;">
-                    <button class="btn-edit" onclick="editDateTime(${slot.id})">Дата/Время</button>
-                    <button class="btn-edit" onclick="editClient(${slot.id})">Клиент</button>
-                    <button class="btn-del" onclick="deleteSlot(${slot.id})">Х</button>
-                </div>
+    document.getElementById('admin-slots-list').innerHTML = slots.map(s => `
+        <div class="admin-row">
+            <div><b>${s.date} ${s.time}</b><br><span style="color:${s.client ? 'green' : 'gray'}">${s.client || 'Свободно'}</span></div>
+            <div style="display:flex; gap:4px;">
+                <button class="btn-edit" onclick="editDateTime(${s.id})">Время</button>
+                <button class="btn-edit" onclick="editClient(${s.id})">Клиент</button>
+                <button class="btn-del" onclick="deleteSlot(${s.id})">Х</button>
             </div>
-        `;
+        </div>`).join('');
+
+    const revList = document.getElementById('admin-reviews-list');
+    revList.innerHTML = '';
+    reviews.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'admin-row';
+        row.innerHTML = `<div><b></b> <small>(${r.date})</small><br><span></span></div><button class="btn-del">Удалить</button>`;
+        row.querySelector('b').textContent = r.name;
+        row.querySelector('span').textContent = r.text;
+        row.querySelector('button').onclick = () => deleteReview(r.id);
+        revList.appendChild(row);
     });
 }
 
-// Сохранение данных мастера и адреса
 function saveInfo() {
-    masterInfo.master = document.getElementById('edit-master').value.trim();
-    masterInfo.address = document.getElementById('edit-address').value.trim();
-    masterInfo.phone = document.getElementById('edit-phone').value.trim();
+    masterInfo = {
+        master: document.getElementById('edit-master').value.trim(),
+        address: document.getElementById('edit-address').value.trim(),
+        phone: document.getElementById('edit-phone').value.trim()
+    };
     renderInfo();
-    alert('Данные мастера и адрес обновлены!');
+    alert('Данные обновлены!');
 }
 
-// Управление ценами
 function addPrice() {
     const name = document.getElementById('new-service-name').value.trim();
     const price = document.getElementById('new-service-price').value.trim();
-    if (!name || !price) return alert('Введите название услуги и цену!');
-
+    if (!name || !price) return alert('Введите название и цену!');
     prices.push({ id: Date.now(), name, price });
     document.getElementById('new-service-name').value = '';
     document.getElementById('new-service-price').value = '';
@@ -191,87 +192,54 @@ function addPrice() {
 }
 
 function editPrice(id) {
-    const item = prices.find(p => p.id === id);
-    const newName = prompt('Название услуги:', item.name);
-    if (newName === null) return;
-    const newPrice = prompt('Цена:', item.price);
-    if (newPrice === null) return;
-
-    if (newName.trim() && newPrice.trim()) {
-        item.name = newName.trim();
-        item.price = newPrice.trim();
-        renderPrices();
-        renderAdmin();
-    }
+    const p = prices.find(x => x.id === id);
+    const n = prompt('Название услуги:', p.name);
+    const pr = n !== null ? prompt('Цена:', p.price) : null;
+    if (n && pr) { p.name = n.trim(); p.price = pr.trim(); renderPrices(); renderAdmin(); }
 }
 
 function deletePrice(id) {
-    if (confirm('Удалить эту услугу из прайса?')) {
-        prices = prices.filter(p => p.id !== id);
-        renderPrices();
-        renderAdmin();
-    }
+    if (confirm('Удалить услугу?')) { prices = prices.filter(x => x.id !== id); renderPrices(); renderAdmin(); }
 }
 
-// Управление расписанием и клиентами
 function addSlot() {
     const date = document.getElementById('new-date').value;
     const time = document.getElementById('new-time').value;
     if (!date || !time) return alert('Выберите дату и время!');
-    
     slots.push({ id: Date.now(), date, time, client: '' });
     renderSlots();
     renderAdmin();
 }
 
 function editDateTime(id) {
-    const slot = slots.find(s => s.id === id);
-    const newDate = prompt('Новая дата (ГГГГ-ММ-ДД):', slot.date);
-    if (newDate === null) return;
-    const newTime = prompt('Новое время (ЧЧ:ММ):', slot.time);
-    if (newTime === null) return;
-
-    if (newDate.trim() && newTime.trim()) {
-        slot.date = newDate.trim();
-        slot.time = newTime.trim();
-        renderSlots();
-        renderAdmin();
-    }
+    const s = slots.find(x => x.id === id);
+    const d = prompt('Новая дата (ГГГГ-ММ-ДД):', s.date);
+    const t = d !== null ? prompt('Новое время (ЧЧ:ММ):', s.time) : null;
+    if (d && t) { s.date = d.trim(); s.time = t.trim(); renderSlots(); renderAdmin(); }
 }
 
 function editClient(id) {
-    const slot = slots.find(s => s.id === id);
-    const newClient = prompt('Кто записан (оставьте пустым, чтобы освободить время):', slot.client);
-    if (newClient !== null) {
-        slot.client = newClient.trim();
-        renderSlots();
-        renderAdmin();
-    }
+    const s = slots.find(x => x.id === id);
+    const c = prompt('Кто записан (пусто — свободно):', s.client);
+    if (c !== null) { s.client = c.trim(); renderSlots(); renderAdmin(); }
 }
 
 function deleteSlot(id) {
-    if (confirm('Удалить это окошко?')) {
-        slots = slots.filter(s => s.id !== id);
-        renderSlots();
-        renderAdmin();
-    }
+    if (confirm('Удалить окошко?')) { slots = slots.filter(x => x.id !== id); renderSlots(); renderAdmin(); }
+}
+
+function deleteReview(id) {
+    if (confirm('Удалить отзыв?')) { reviews = reviews.filter(x => x.id !== id); renderReviews(); renderAdmin(); }
 }
 
 function closeAdmin() {
     document.getElementById('admin-panel').style.display = 'none';
 }
 
-// === 5. ОТПРАВКА ПИСЬМА НА ПОЧТУ ===
 function sendEmailNotification(date, time, name, phone) {
-    if (typeof emailjs === 'undefined' || EMAILJS_PUBLIC_KEY === "bPhnl3PZqIoNpZ0qL") {
-        console.log('EmailJS не настроен. Запись:', { date, time, name, phone });
-        return;
-    }
-
+    if (typeof emailjs === 'undefined' || EMAILJS_PUBLIC_KEY === "bPhnl3PZqIoNpZ0qL") return;
     emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, { date, time, name, phone })
-        .then(res => console.log('Письмо отправлено!', res.status))
         .catch(err => console.log('Ошибка отправки:', err));
 }
 
-// Запуск при открытии сайта
 renderAll();
