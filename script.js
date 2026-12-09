@@ -15,10 +15,10 @@ let masterInfo = JSON.parse(localStorage.getItem('lash_info')) || {
 };
 
 let prices = JSON.parse(localStorage.getItem('lash_prices')) || [
-    { id: 1, name: 'Коррекция', price: '' },
-    { id: 2, name: 'Наращивание', price: '' },
-    { id: 3, name: 'Ламинирование', price: '' },
-    { id: 4, name: 'окрашивание', price: '' }
+    { id: 1, name: 'Наращивание', price: '' },
+    { id: 2, name: 'Ламинирование', price: '' },
+    { id: 3, name: 'Коррекция', price: '' },
+    { id: 4, name: 'Окрашивание', price: '' }
 ];
 
 let slots = JSON.parse(localStorage.getItem('lash_slots')) || [

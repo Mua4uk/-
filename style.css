@@ -20,6 +20,11 @@ h1, h2 {
     text-align: center;
 }
 
+h3 {
+    color: #b8256e;
+    margin-bottom: 8px;
+}
+
 .about {
     text-align: center;
     background: #fdf2f6;
@@ -80,7 +85,7 @@ h1, h2 {
 input, button {
     width: 100%;
     padding: 10px;
-    margin: 8px 0;
+    margin: 6px 0;
     border-radius: 6px;
     border: 1px solid #ccc;
     box-sizing: border-box;
@@ -98,37 +103,26 @@ button:hover {
     background: #b8256e;
 }
 
-.btn-cancel {
-    background: #888;
+.add-row {
+    display: flex;
+    gap: 8px;
 }
 
-.btn-cancel:hover {
-    background: #666;
-}
+.btn-cancel { background: #888; }
+.btn-cancel:hover { background: #666; }
 
-.btn-exit {
-    background: #333;
-    margin-top: 15px;
-}
+.btn-exit { background: #333; margin-top: 20px; }
+.btn-exit:hover { background: #111; }
 
-.btn-exit:hover {
-    background: #111;
-}
-
-.btn-del {
-    background: #dc3545;
+.btn-del, .btn-edit {
     width: auto;
-    padding: 5px 10px;
+    padding: 5px 8px;
     font-size: 12px;
+    margin: 0;
 }
 
-.btn-edit {
-    background: #ffc107;
-    color: #000;
-    width: auto;
-    padding: 5px 10px;
-    font-size: 12px;
-}
+.btn-del { background: #dc3545; }
+.btn-edit { background: #ffc107; color: #000; }
 
 .admin-row {
     display: flex;
@@ -136,4 +130,11 @@ button:hover {
     align-items: center;
     border-bottom: 1px solid #eee;
     padding: 8px 0;
+    gap: 8px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #f0d0dc;
+    margin: 20px 0;
 }

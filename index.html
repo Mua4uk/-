@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Наращивание ресниц | Запись онлайн</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Правильная ссылка на библиотеку EmailJS -->
     <script type="text/javascript" src="https://jsdelivr.net"></script>
 </head>
 <body>
@@ -13,21 +12,12 @@
 <div class="container">
     <h1>Студия взгляда</h1>
     
-    <!-- Данные тёти -->
-    <div class="about">
-        <strong>Мастер:</strong> Анна (сертифицированный лэшмейкер)<br>
-        <strong>Адрес:</strong> ул. Цветочная, д. 10, каб. 5<br>
-        <strong>Телефон / WhatsApp:</strong> +7 (999) 123-45-67
-    </div>
+    <!-- Данные тёти (подгружаются автоматически) -->
+    <div class="about" id="about-block"></div>
 
     <!-- Кнопка с пасхалкой (нажать 3 раза) -->
     <h2 id="secret-btn" title="Нажмите 3 раза для входа">Цены на услуги</h2>
-    <div class="price-list">
-        <div class="price-item"><span>Классическое наращивание</span> <strong>1 500 ₽</strong></div>
-        <div class="price-item"><span>Объём 2D</span> <strong>1 800 ₽</strong></div>
-        <div class="price-item"><span>Объём 3D</span> <strong>2 100 ₽</strong></div>
-        <div class="price-item"><span>Снятие чужой работы</span> <strong>300 ₽</strong></div>
-    </div>
+    <div class="price-list" id="price-list-container"></div>
 
     <h2>Свободные окошки для записи</h2>
     <div class="slots" id="slots-container"></div>
@@ -44,14 +34,37 @@
     <!-- Скрытая админ-панель для тёти -->
     <div id="admin-panel">
         <h2>Панель управления мастера</h2>
-        <label>Выберите дату:</label>
-        <input type="date" id="new-date">
-        <label>Выберите время:</label>
-        <input type="time" id="new-time">
-        <button onclick="addSlot()">+ Добавить свободное окошко</button>
+
+        <!-- 1. Редактирование информации о мастере и адресе -->
+        <h3>1. Данные мастера и место проведения</h3>
+        <input type="text" id="edit-master" placeholder="Имя мастера и описание">
+        <input type="text" id="edit-address" placeholder="Где проходит услуга (адрес)">
+        <input type="text" id="edit-phone" placeholder="Телефон / WhatsApp">
+        <button onclick="saveInfo()">Сохранить данные мастера</button>
+
         <hr>
-        <h3>Все записи и окошки:</h3>
-        <div id="admin-slots-list"></div>
+
+        <!-- 2. Редактирование цен -->
+        <h3>2. Прайс-лист (цены)</h3>
+        <div id="admin-prices-list"></div>
+        <div class="add-row">
+            <input type="text" id="new-service-name" placeholder="Название услуги">
+            <input type="text" id="new-service-price" placeholder="Цена (напр. 1 500 ₽)">
+        </div>
+        <button onclick="addPrice()">+ Добавить услугу</button>
+
+        <hr>
+
+        <!-- 3. Управление окошками и записями -->
+        <h3>3. Расписание (даты, время, клиенты)</h3>
+        <div class="add-row">
+            <input type="date" id="new-date">
+            <input type="time" id="new-time">
+        </div>
+        <button onclick="addSlot()">+ Добавить свободное окошко</button>
+        
+        <div id="admin-slots-list" style="margin-top: 15px;"></div>
+
         <button class="btn-exit" onclick="closeAdmin()">Выйти из панели</button>
     </div>
 </div>
