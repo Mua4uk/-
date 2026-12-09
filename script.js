@@ -185,5 +185,6 @@ async function deleteSlot(id) { if (confirm('Удалить?')) { slots = slots.
 async function deleteReview(id) { if (confirm('Удалить?')) { reviews = reviews.filter(x => x.id !== id); await saveData(); renderAdmin(); } }
 function closeAdmin() { document.getElementById('admin-panel').style.display = 'none'; }
 
+renderAll();
 loadData();
 setInterval(loadData, 10000);
