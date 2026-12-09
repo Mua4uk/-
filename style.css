@@ -1,0 +1,139 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #fff5f8;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+h1, h2 {
+    color: #d63384;
+    text-align: center;
+}
+
+.about {
+    text-align: center;
+    background: #fdf2f6;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.price-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed #eee;
+}
+
+#secret-btn {
+    cursor: pointer;
+    user-select: none;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.slot {
+    border: 1px solid #d63384;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.slot:hover {
+    background: #ffe3ed;
+}
+
+.slot.booked {
+    background: #eee;
+    border-color: #ccc;
+    color: #888;
+    cursor: not-allowed;
+}
+
+.modal, #admin-panel {
+    display: none;
+    background: #fff;
+    border: 2px solid #d63384;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+button {
+    background: #d63384;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #b8256e;
+}
+
+.btn-cancel {
+    background: #888;
+}
+
+.btn-cancel:hover {
+    background: #666;
+}
+
+.btn-exit {
+    background: #333;
+    margin-top: 15px;
+}
+
+.btn-exit:hover {
+    background: #111;
+}
+
+.btn-del {
+    background: #dc3545;
+    width: auto;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.btn-edit {
+    background: #ffc107;
+    color: #000;
+    width: auto;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.admin-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding: 8px 0;
+}
