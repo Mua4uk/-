@@ -1,16 +1,16 @@
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: #fff5f8;
     color: #333;
     margin: 0;
-    padding: 20px;
+    padding: 15px;
 }
 
 .container {
     max-width: 600px;
     margin: 0 auto;
-    background: white;
-    padding: 25px;
+    background: #fff;
+    padding: 20px;
     border-radius: 15px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
@@ -49,7 +49,6 @@ h3 { color: #b8256e; margin-bottom: 8px; }
     border-radius: 8px;
     text-align: center;
     cursor: pointer;
-    transition: 0.2s;
 }
 
 .slot:hover { background: #ffe3ed; }
@@ -59,14 +58,14 @@ h3 { color: #b8256e; margin-bottom: 8px; }
     display: none;
     background: #fff;
     border: 2px solid #d63384;
-    padding: 20px;
+    padding: 15px;
     border-radius: 10px;
     margin-top: 20px;
 }
 
 .review-card {
     background: #fdf2f6;
-    padding: 12px 15px;
+    padding: 12px;
     border-radius: 10px;
     margin-bottom: 10px;
     border-left: 4px solid #d63384;
@@ -101,7 +100,7 @@ input, textarea, button {
 
 button {
     background: #d63384;
-    color: white;
+    color: #fff;
     border: none;
     font-weight: bold;
     cursor: pointer;
@@ -110,9 +109,7 @@ button {
 button:hover { background: #b8256e; }
 .add-row { display: flex; gap: 8px; }
 .btn-cancel { background: #888; }
-.btn-cancel:hover { background: #666; }
 .btn-exit { background: #333; margin-top: 20px; }
-.btn-exit:hover { background: #111; }
 
 .btn-del, .btn-edit {
     width: auto;

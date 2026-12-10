@@ -1,41 +1,48 @@
-const DB_URL = "https://resnicy-9e572-default-rtdb.firebaseio.com/";
+// === ВАША ССЫЛКА NPOINT.IO ===
+const NPOINT_URL = "https://api.npoint.io/a4938c17216d6aa5d074";
+
+// === НАСТРОЙКИ ПОЧТЫ (EmailJS) ===
 const EMAILJS_PUBLIC_KEY = "bPhnl3PZqIoNpZ0qL";
 const EMAILJS_SERVICE_ID = "service_fwvmzps";
 const EMAILJS_TEMPLATE_ID = "template_qmdgnpi";
 
-if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== "bPhnl3PZqIoNpZ0qL") {
-    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-}
-
-let masterInfo = { master: 'Света (сертифицированный лэшмейкер)', address: 'ул. Будённого, д. 67, кв.', phone: '+7 (961) 440-21-37' };
-let prices = [{ id: 1, name: 'Наращивание', price: '' }, { id: 2, name: 'Ламинирование', price: '' }];
-let slots = [];
-let reviews = [];
+let cache = JSON.parse(localStorage.getItem('lash_cache')) || {};
+let masterInfo = cache.masterInfo || { master: 'Света (сертифицированный лэшмейкер)', address: 'ул. Будённого, д. 67, кв.', phone: '+7 (961) 440-21-37' };
+let prices = cache.prices || [{ id: 1, name: 'Наращивание', price: '-₽' }, { id: 2, name: 'Ламинирование', price: '-₽' }, { id: 3, name: 'Коррекция', price: '-₽' }, { id: 4, name: 'Окрашивание', price: '-₽' }];
+let slots = cache.slots || [];
+let reviews = cache.reviews || [];
 let selectedSlotId = null;
 
+function saveCache() {
+    localStorage.setItem('lash_cache', JSON.stringify({ masterInfo, prices, slots, reviews }));
+}
+
+// Быстрая загрузка данных из npoint.io
 async function loadData() {
-    if (DB_URL.includes("ВСТАВЬТЕ")) return renderAll();
     try {
-        const res = await fetch(DB_URL + "/site.json");
+        const res = await fetch(NPOINT_URL);
         const data = await res.json();
-        if (data) {
-            if (data.masterInfo) masterInfo = data.masterInfo;
-            if (data.prices) prices = data.prices;
-            if (data.slots) slots = data.slots;
-            if (data.reviews) reviews = data.reviews;
+        if (data && data.masterInfo) {
+            masterInfo = data.masterInfo;
+            prices = data.prices || [];
+            slots = data.slots || [];
+            reviews = data.reviews || [];
+            saveCache();
+            renderAll();
+            if (document.getElementById('admin-panel').style.display === 'block') renderAdmin();
         } else {
             await saveData();
         }
-    } catch (e) { console.log(e); }
-    renderAll();
-    if (document.getElementById('admin-panel').style.display === 'block') renderAdmin();
+    } catch (e) { console.log('Ошибка загрузки:', e); }
 }
 
+// Сохранение данных в npoint.io
 async function saveData() {
+    saveCache();
     renderAll();
-    if (DB_URL.includes("ВСТАВЬТЕ")) return;
-    await fetch(DB_URL + "/site.json", {
-        method: 'PUT',
+    await fetch(NPOINT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ masterInfo, prices, slots, reviews })
     });
 }
@@ -85,13 +92,25 @@ async function confirmBooking() {
     if (!slot || slot.client) { alert('Это время уже заняли!'); closeModal(); return; }
     slot.client = `${name} (${phone})`;
     await saveData();
-    if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== "bPhnl3PZqIoNpZ0qL") {
-        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, { date: slot.date, time: slot.time, name, phone });
-    }
+    sendMail(slot.date, slot.time, name, phone);
     alert('Вы успешно записаны!');
     document.getElementById('client-name').value = '';
     document.getElementById('client-phone').value = '';
     closeModal();
+}
+
+function sendMail(date, time, name, phone) {
+    if (EMAILJS_PUBLIC_KEY === "bPhnl3PZqIoNpZ0qL") return;
+    fetch('https://emailjs.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            service_id: EMAILJS_SERVICE_ID,
+            template_id: EMAILJS_TEMPLATE_ID,
+            user_id: EMAILJS_PUBLIC_KEY,
+            template_params: { date, time, name, phone }
+        })
+    });
 }
 
 async function addReview() {
