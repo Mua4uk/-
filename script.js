@@ -42,7 +42,7 @@ async function saveData() {
 }
 
 function renderAll() {
-    document.getElementById('about-block').innerHTML = `<strong>Мастер:</strong> ${masterInfo.master}<br><strong>Где проходит:</strong> ${masterInfo.address}<br><strong>Телефон / WhatsApp:</strong> ${masterInfo.phone}`;
+    document.getElementById('about-block').innerHTML = `<strong>Мастер:</strong> ${masterInfo.master}<br><strong>Где проходит:</strong> ${masterInfo.address}<br><strong>Телефон / Max:</strong> ${masterInfo.phone}`;
     document.getElementById('price-list-container').innerHTML = prices.map(p => `<div class="price-item"><span>${p.name}</span> <strong>${p.price}</strong></div>`).join('');
 
     const sEl = document.getElementById('slots-container'); sEl.innerHTML = '';
