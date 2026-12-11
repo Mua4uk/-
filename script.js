@@ -13,7 +13,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(shifts)); } 
 function payOf(k, sh) {
   const h = hrs(sh.start, sh.end);
   if (!h) return { h: 0, reg: 0, ot: 0, wk: 0, pay: 0 };
-  const reg = Math.min(h, 8), ot = Math.max(0, h - 8);
+  const reg = Math.min(h, 8), ot = Math.max(0, h - 7);
   if (wknd(fromK(k))) return { h, reg, ot: 0, wk: ot, pay: reg * RATE + ot * RATE * 2 }; /* В выходной рабочий день */
   return { h, reg, ot, wk: 0, pay: reg * RATE + ot * RATE * 1.5 }; /* В будний рабочий день */
 }
