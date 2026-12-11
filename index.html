@@ -1,57 +1,81 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>График работы</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наращивание ресниц | Запись онлайн</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
-    <header class="toolbar">
-      <div class="group">
-        <button id="prevBtn" type="button">←</button>
-        <h1 id="title"></h1>
-        <button id="nextBtn" type="button">→</button>
-      </div>
-      <div class="group">
-        <button type="button" data-view="year">Год</button>
-        <button type="button" data-view="month" class="active">Месяц</button>
-        <button type="button" data-view="week">Неделя</button>
-      </div>
-    </header>
 
-    <p id="summary" class="summary"></p>
-    <p id="payBreakdown" class="pay-breakdown"></p>
-    <p class="hint">ПК: обведите рамкой. Телефон: листайте как обычно; зажмите день на 0,3 с и ведите для рамки. Тап добавляет или убирает день.</p>
+<div class="container">
+    <h1>Студия взгляда</h1>
+    <div class="about" id="about-block"></div>
 
-    <div id="selectionBar" class="selection-bar" hidden>
-      <span id="selectionCount"></span>
-      <div class="group">
-        <button id="openModalBtn" type="button" class="active">Указать время</button>
-        <button id="unselectBtn" type="button">Снять выделение</button>
-      </div>
+    <h2 id="secret-btn" title="Нажмите 3 раза для входа">Цены на услуги</h2>
+    <div class="price-list" id="price-list-container"></div>
+
+    <h2>Свободные окошки для записи</h2>
+    <div class="slots" id="slots-container"></div>
+
+    <div class="modal" id="booking-modal">
+        <h3>Запись на <span id="selected-slot-text"></span></h3>
+        <input type="text" id="client-name" placeholder="Ваше имя" required>
+        <input type="tel" id="client-phone" placeholder="Ваш номер телефона" required>
+        <button onclick="confirmBooking()">Записаться</button>
+        <button class="btn-cancel" onclick="closeModal()">Отмена</button>
     </div>
 
-    <section id="calendar"></section>
-  </main>
+    <hr>
 
-  <div id="marquee" class="marquee" hidden></div>
+    <h2>Отзывы клиентов</h2>
+    <div class="reviews-list" id="reviews-container"></div>
 
-  <dialog id="hoursModal">
-    <form id="hoursForm" method="dialog">
-      <h2>Время работы</h2>
-      <p id="selectedInfo"></p>
-      <label>С <input id="startInput" type="time" value="08:00" required></label>
-      <label>До <input id="endInput" type="time" value="19:00" required></label>
-      <div class="actions">
-        <button type="submit" class="active">Сохранить</button>
-        <button id="clearBtn" type="button">Очистить дни</button>
-        <button id="cancelBtn" type="button">Отмена</button>
-      </div>
-    </form>
-  </dialog>
+    <div class="review-form">
+        <h3>Оставить отзыв</h3>
+        <input type="text" id="review-name" placeholder="Ваше имя *" required>
+        <textarea id="review-text" rows="3" placeholder="Напишите ваши впечатления..." required></textarea>
+        <button onclick="addReview()">Опубликовать отзыв</button>
+    </div>
 
-  <script src="script.js"></script>
+    <div id="admin-panel">
+        <h2>Панель управления мастера</h2>
+
+        <h3>1. Данные мастера и место проведения</h3>
+        <input type="text" id="edit-master" placeholder="Имя мастера и описание">
+        <input type="text" id="edit-address" placeholder="Где проходит услуга (адрес)">
+        <input type="text" id="edit-phone" placeholder="Телефон / Max">
+        <button onclick="saveInfo()">Сохранить данные мастера</button>
+
+        <hr>
+
+        <h3>2. Прайс-лист (цены)</h3>
+        <div id="admin-prices-list"></div>
+        <div class="add-row">
+            <input type="text" id="new-service-name" placeholder="Название услуги">
+            <input type="text" id="new-service-price" placeholder="Цена (напр. 1 500 ₽)">
+        </div>
+        <button onclick="addPrice()">+ Добавить услугу</button>
+
+        <hr>
+
+        <h3>3. Расписание (даты, время, клиенты)</h3>
+        <div class="add-row">
+            <input type="date" id="new-date">
+            <input type="time" id="new-time">
+        </div>
+        <button onclick="addSlot()">+ Добавить свободное окошко</button>
+        <div id="admin-slots-list" style="margin-top: 15px;"></div>
+
+        <hr>
+
+        <h3>4. Управление отзывами</h3>
+        <div id="admin-reviews-list"></div>
+
+        <button class="btn-exit" onclick="closeAdmin()">Выйти из панели</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
