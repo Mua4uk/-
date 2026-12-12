@@ -195,15 +195,16 @@ hr { border: 0; border-top: 1px solid #f0d0dc; margin: 18px 0; }
     max-height: 78vh;
     object-fit: contain;
     border-radius: 8px;
+    transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--sc, 1));
     transition: transform 0.2s ease;
-    touch-action: manipulation;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
     cursor: zoom-in;
 }
 
-.lb img.zoom {
-    transform: scale(2);
-    cursor: zoom-out;
-}
+.lb img.zoom { cursor: grab; }
+.lb img.drag { transition: none; cursor: grabbing; }
 
 .lb-cap {
     color: #fff;

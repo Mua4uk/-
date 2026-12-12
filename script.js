@@ -10,7 +10,8 @@ let st = {
   reviews: [{ id: 1, name: "Екатерина", date: "05.12.2026", text: "Реснички держатся идеально! Спасибо!" }],
   photos: []
 };
-let sel = null, taps = 0, tapT = null, folder = "", lbList = [], lbI = 0, touchX = 0, zoomed = false, lastTap = 0;
+let sel = null, taps = 0, tapT = null, folder = "", lbList = [], lbI = 0;
+let zoomed = false, lastTap = 0, panX = 0, panY = 0, drag = false, moved = false, sx = 0, sy = 0;
 
 const $ = id => document.getElementById(id);
 const mk = (t, c, x, v) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (v != null) e.value = v; return e; };
@@ -21,8 +22,29 @@ const fNames = () => st.prices.map(p => p.name);
 const inFolder = () => st.photos.filter(p => (p.folder || fNames().at(0) || "") === folder);
 const btn = (t, c, f) => { const b = mk("button", "sm " + c, t); b.type = "button"; b.onclick = f; return b; };
 const drop = (k, id) => async () => { if (!confirm("Удалить?")) return; st[k] = st[k].filter(x => x.id !== id); await push(); drawAdmin(); };
-const setZoom = on => { zoomed = on; $("lb-img").classList.toggle("zoom", on); };
-const closeLb = () => { setZoom(false); $("lb").classList.remove("on"); };
+
+function applyPan() {
+  const im = $("lb-img");
+  if (zoomed) {
+    const mx = im.offsetWidth / 2, my = im.offsetHeight / 2;
+    panX = Math.max(-mx, Math.min(mx, panX));
+    panY = Math.max(-my, Math.min(my, panY));
+  } else {
+    panX = 0; panY = 0;
+  }
+  im.style.setProperty("--px", panX + "px");
+  im.style.setProperty("--py", panY + "px");
+  im.style.setProperty("--sc", zoomed ? "2" : "1");
+}
+
+function setZoom(on) {
+  zoomed = on;
+  if (!on) { panX = 0; panY = 0; }
+  $("lb-img").classList.toggle("zoom", on);
+  applyPan();
+}
+
+const closeLb = () => { drag = false; $("lb-img").classList.remove("drag"); setZoom(false); $("lb").classList.remove("on"); };
 
 async function pull() {
   try {
@@ -174,18 +196,38 @@ $("lb-x").onclick = closeLb;
 $("lb-p").onclick = () => showLb(lbI - 1);
 $("lb-n").onclick = () => showLb(lbI + 1);
 $("lb").onclick = e => { if (e.target.id === "lb") closeLb(); };
-$("lb-img").ondblclick = () => setZoom(!zoomed);
-$("lb-img").addEventListener("touchend", e => {
-  const now = Date.now();
-  if (now - lastTap < 300) { e.preventDefault(); setZoom(!zoomed); lastTap = 0; }
-  else lastTap = now;
-});
-$("lb").ontouchstart = e => { touchX = e.touches.item(0).clientX; };
-$("lb").ontouchend = e => {
-  if (zoomed) return;
-  const dx = e.changedTouches.item(0).clientX - touchX;
-  if (Math.abs(dx) > 40) showLb(lbI + (dx < 0 ? 1 : -1));
+
+const img = $("lb-img");
+img.ondblclick = () => setZoom(!zoomed);
+img.onpointerdown = e => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  drag = true; moved = false; sx = e.clientX; sy = e.clientY;
+  img.setPointerCapture(e.pointerId);
+  if (zoomed) img.classList.add("drag");
 };
+img.onpointermove = e => {
+  if (!drag || !zoomed) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+  sx = e.clientX; sy = e.clientY;
+  panX += dx; panY += dy;
+  applyPan();
+};
+img.onpointerup = e => {
+  if (!drag) return;
+  drag = false; img.classList.remove("drag");
+  if (e.pointerType === "touch") {
+    const now = Date.now();
+    if (!moved && now - lastTap < 300) { setZoom(!zoomed); lastTap = 0; return; }
+    if (!moved) lastTap = now;
+    if (!zoomed) {
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 40) showLb(lbI + (dx < 0 ? 1 : -1));
+    }
+  }
+};
+img.onpointercancel = () => { drag = false; img.classList.remove("drag"); };
+
 document.onkeydown = e => {
   if (!$("lb").classList.contains("on")) return;
   if (e.key === "Escape") closeLb();
